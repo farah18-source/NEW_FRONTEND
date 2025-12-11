@@ -51,6 +51,21 @@ Your Smile Dental Clinic frontend is now fully connected to the backend API.
 - `GET /api/auth/me` - Get current user
 - `GET /api/users/:id/appointments` - Get patient history
 
+## Testing Without MongoDB (Fake Data Mode)
+
+If you only want to tweak the frontend, flip the backend into in-memory mode so it serves demo data without connecting to MongoDB:
+
+1. `cd backend && npm install` (first time only).
+2. Create `backend/.env` with:
+   ```
+   PORT=3000
+   USE_FAKE_DATA=true
+   ```
+3. Start the API with the flag: `USE_FAKE_DATA=true npm run dev`.
+4. Browse to `http://localhost:3000` – Express serves the static HTML files from the project root.
+
+Fake mode ships with seed data (doctors, services, a patient, and appointments). You can log into the history page immediately with `layla@smileclinic.com / password123`. Any bookings or registrations you perform stay in memory until the server restarts.
+
 ## How to Test
 
 1. **Start the backend server:**
@@ -112,7 +127,6 @@ Your Smile Dental Clinic frontend is now fully connected to the backend API.
 - Emergency appointments are automatically assigned to first available doctor
 
 Your dental clinic application is now fully functional with a connected backend! 🎉
-
 
 
 

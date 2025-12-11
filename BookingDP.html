@@ -310,6 +310,7 @@ bookBtn.addEventListener("click", async function() {
       const registerResponse = await fetch(`${API_URL}/auth/register`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        credentials: 'include', // Include cookies
         body: JSON.stringify({
           name: name,
           email: email,
@@ -324,11 +325,7 @@ bookBtn.addEventListener("click", async function() {
       
       if (registerData.success) {
         patientId = registerData.data.user.id;
-        // Save token and user info for future use
-        if (registerData.data.token) {
-          localStorage.setItem('authToken', registerData.data.token);
-          localStorage.setItem('userId', registerData.data.user.id);
-        }
+        // Cookie is automatically set, no need to save token
         // Show success message
         successMsg.textContent = `✅ Account created! Username: ${username}\nNow booking your appointment...`;
         successMsg.style.color = 'green';
@@ -377,6 +374,7 @@ bookBtn.addEventListener("click", async function() {
     const response = await fetch(`${API_URL}/appointments`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
+      credentials: 'include', // Include cookies for authentication
       body: JSON.stringify(appointmentData)
     });
 
@@ -428,3 +426,17 @@ loadServices();
 loadDoctors();
 loadSelectedService();
 </script>
+<script src="auth.js"></script>
+<div id="chatbot-icon">💬</div>
+<div id="chatbot-window">
+    <div class="chatbot-header">Smile Dental Support</div>
+    <div class="chatbot-messages"></div>
+    <div class="chatbot-input">
+        <input type="text" id="chatbot-text" placeholder="Type your message...">
+        <button id="chatbot-send">Send</button>
+    </div>
+</div>
+<script src="chatbot.js"></script>
+<script src="inject-chatbot.js"></script>
+</body>
+</html>

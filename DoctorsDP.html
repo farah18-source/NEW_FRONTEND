@@ -70,22 +70,33 @@
     }
 
     // Filter buttons
+    const doctorPlaceholders = [
+      'assets/doctor-ahmed.jpg',
+      'assets/doctor-sarah.webp',
+      'assets/doctor-youmna.jpg',
+      'assets/doctor-mai.jpg'
+    ];
+
     const filterButtons = e("div", {className: "filter-buttons"},
       specialties.map(spec =>
         e("button", {key: spec, onClick: () => setFilter(spec)}, spec)
       )
     );
 
-    // Doctor cards
     const doctorCards = e("div", {className: "doctor-grid"},
-      filteredDoctors.map((doc) =>
-        e("div", {key: doc._id, className: "doctor-card"},
-          e("img", {src: doc.image || `https://placehold.co/250x250?text=${doc.name.split(' ')[1]}`, alt: doc.name}),
+      filteredDoctors.map((doc, idx) => {
+        const fallback = doctorPlaceholders[idx % doctorPlaceholders.length] || doctorPlaceholders[0];
+        return e("div", {key: doc._id, className: "doctor-card"},
+          e("img", {
+            src: doc.image || fallback,
+            alt: doc.name,
+            loading: "lazy"
+          }),
           e("h3", null, doc.name),
           e("p", null, doc.specialty),
           doc.bio ? e("p", {style: {fontSize: "14px", color: "#666", marginTop: "10px"}}, doc.bio) : null
-        )
-      )
+        );
+      })
     );
 
     return e("div", null, filterButtons, doctorCards);
@@ -93,6 +104,7 @@
 
   ReactDOM.render(e(DoctorsApp), document.getElementById("doctors-app"));
 </script>
+<script src="auth.js"></script>
 <script src="inject-chatbot.js"></script>
 <!-- Chatbot Widget -->
 <div id="chatbot-icon">💬</div>

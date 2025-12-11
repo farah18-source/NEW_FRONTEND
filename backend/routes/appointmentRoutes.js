@@ -25,9 +25,9 @@ router.get('/', protect, getAllAppointments);
 router.get('/:id', protect, getAppointmentById);
 
 // @route   POST /api/appointments
-// @desc    Create appointment (public for booking, but can be authenticated)
-// @access  Public (can add protect middleware if needed)
-router.post('/', createAppointment);
+// @desc    Create appointment (requires authentication for Book Now)
+// @access  Private
+router.post('/', protect, createAppointment);
 
 // @route   PUT /api/appointments/:id
 // @desc    Update appointment

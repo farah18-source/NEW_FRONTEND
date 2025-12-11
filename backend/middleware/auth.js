@@ -10,12 +10,17 @@ const jwtConfig = require('../config/jwt');
 /**
  * Protect routes by verifying JWT token
  * Adds user information to request object if token is valid
+ * Reads token from httpOnly cookie (authToken) or Authorization header (fallback)
  */
 const protect = async (req, res, next) => {
   let token;
 
-  // Check for token in Authorization header
-  if (
+  // Check for token in cookie first (preferred method)
+  if (req.cookies && req.cookies[jwtConfig.cookieName]) {
+    token = req.cookies[jwtConfig.cookieName];
+  }
+  // Fallback to Authorization header (for backward compatibility)
+  else if (
     req.headers.authorization &&
     req.headers.authorization.startsWith('Bearer')
   ) {

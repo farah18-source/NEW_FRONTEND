@@ -97,6 +97,29 @@ backend/
 
 The server will start on `http://localhost:3000` (or the port specified in your `.env` file).
 
+### Fake Data Mode (no MongoDB required)
+
+Need to work on the frontend without a live MongoDB instance? Set `USE_FAKE_DATA=true` in your environment and the backend will serve in-memory doctors, services, users, and appointments from `backend/utils/fakeDatabase.js`.
+
+1. Create/update `backend/.env` with at least:
+   ```
+   PORT=3000
+   USE_FAKE_DATA=true
+   ```
+2. Install dependencies (`cd backend && npm install`) if you have not already.
+3. Start the server with the flag (either via `.env` or inline):
+   ```bash
+   cd backend
+   USE_FAKE_DATA=true npm run dev
+   ```
+4. Open `http://localhost:3000` to load the static frontend that Express serves from the project root.
+
+While fake mode is active:
+- No MongoDB connection is attempted.
+- Authentication tokens live only in memory, so restarting the server logs everyone out.
+- Demo account: `layla@smileclinic.com / password123`.
+- Any appointments you create exist only until the process stops.
+
 ## API Endpoints
 
 ### Authentication Endpoints
@@ -332,4 +355,3 @@ Common HTTP status codes:
 ## License
 
 ISC
-

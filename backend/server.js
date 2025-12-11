@@ -6,6 +6,7 @@
 require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
+const cookieParser = require('cookie-parser');
 const connectDB = require('./config/database');
 const logger = require('./middleware/logger');
 const { errorHandler } = require('./middleware/errorHandler');
@@ -16,17 +17,27 @@ const userRoutes = require('./routes/userRoutes');
 const appointmentRoutes = require('./routes/appointmentRoutes');
 const doctorRoutes = require('./routes/doctorRoutes');
 const serviceRoutes = require('./routes/serviceRoutes');
+const fakeDataRoutes = require('./routes/fakeDataRoutes');
 
 // Initialize Express app
 const app = express();
+const useFakeData = process.env.USE_FAKE_DATA === 'true';
 
 // Connect to database
-connectDB();
+if (!useFakeData) {
+  connectDB();
+} else {
+  console.log('Running backend in fake data mode. MongoDB connection skipped.');
+}
 
 // Middleware
-app.use(cors()); // Enable CORS
+app.use(cors({
+  origin: process.env.FRONTEND_URL || 'http://localhost:3000',
+  credentials: true, // Allow cookies to be sent
+})); // Enable CORS with credentials
 app.use(express.json()); // Parse JSON bodies
 app.use(express.urlencoded({ extended: true })); // Parse URL-encoded bodies
+app.use(cookieParser()); // Parse cookies
 app.use(logger()); // Request logging
 
 // Serve static files from parent directory (frontend files)
@@ -47,11 +58,15 @@ app.get('/api/health', (req, res) => {
 });
 
 // API Routes
-app.use('/api/auth', authRoutes);
-app.use('/api/users', userRoutes);
-app.use('/api/appointments', appointmentRoutes);
-app.use('/api/doctors', doctorRoutes);
-app.use('/api/services', serviceRoutes);
+if (useFakeData) {
+  app.use('/api', fakeDataRoutes);
+} else {
+  app.use('/api/auth', authRoutes);
+  app.use('/api/users', userRoutes);
+  app.use('/api/appointments', appointmentRoutes);
+  app.use('/api/doctors', doctorRoutes);
+  app.use('/api/services', serviceRoutes);
+}
 
 // 404 handler for undefined routes
 app.use('*', (req, res) => {
@@ -80,4 +95,3 @@ process.on('unhandledRejection', (err) => {
 });
 
 module.exports = app;
-

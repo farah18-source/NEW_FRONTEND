@@ -6,7 +6,7 @@
 const express = require('express');
 const router = express.Router();
 const { body } = require('express-validator');
-const { register, login, getMe } = require('../controllers/authController');
+const { register, login, logout, getMe, getStatus } = require('../controllers/authController');
 const { protect } = require('../middleware/auth');
 const validate = require('../middleware/validator');
 
@@ -58,6 +58,16 @@ router.post('/login', loginValidation, validate, login);
 // @desc    Get current logged in user
 // @access  Private
 router.get('/me', protect, getMe);
+
+// @route   GET /api/auth/status
+// @desc    Check authentication status
+// @access  Public
+router.get('/status', getStatus);
+
+// @route   POST /api/auth/logout
+// @desc    Logout user by clearing auth cookie
+// @access  Public
+router.post('/logout', logout);
 
 module.exports = router;
 

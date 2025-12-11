@@ -49,6 +49,14 @@ const register = async (req, res, next) => {
     // Generate token
     const token = generateToken(user._id);
 
+    // Set httpOnly cookie
+    res.cookie(jwtConfig.cookieName, token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production', // Only send over HTTPS in production
+      sameSite: 'lax', // CSRF protection
+      maxAge: 24 * 60 * 60 * 1000, // 24 hours in milliseconds
+    });
+
     res.status(201).json({
       success: true,
       message: 'User registered successfully',
@@ -60,7 +68,6 @@ const register = async (req, res, next) => {
           role: user.role,
           phone: user.phone,
         },
-        token,
       },
     });
   } catch (error) {
@@ -92,6 +99,14 @@ const login = async (req, res, next) => {
     // Generate token
     const token = generateToken(user._id);
 
+    // Set httpOnly cookie
+    res.cookie(jwtConfig.cookieName, token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production', // Only send over HTTPS in production
+      sameSite: 'lax', // CSRF protection
+      maxAge: 24 * 60 * 60 * 1000, // 24 hours in milliseconds
+    });
+
     res.status(200).json({
       success: true,
       message: 'Login successful',
@@ -103,7 +118,6 @@ const login = async (req, res, next) => {
           role: user.role,
           phone: user.phone,
         },
-        token,
       },
     });
   } catch (error) {
@@ -137,9 +151,89 @@ const getMe = async (req, res, next) => {
   }
 };
 
+/**
+ * @route   POST /api/auth/logout
+ * @desc    Logout user by clearing auth cookie
+ * @access  Public
+ */
+const logout = async (req, res) => {
+  res.cookie(jwtConfig.cookieName, '', {
+    httpOnly: true,
+    expires: new Date(0), // Set expiration to past date to clear cookie
+  });
+
+  res.status(200).json({
+    success: true,
+    message: 'Logged out successfully',
+  });
+};
+
+/**
+ * @route   GET /api/auth/status
+ * @desc    Check authentication status
+ * @access  Public
+ */
+const getStatus = async (req, res, next) => {
+  try {
+    // Try to get token from cookie
+    const token = req.cookies[jwtConfig.cookieName];
+
+    if (!token) {
+      return res.status(200).json({
+        success: true,
+        authenticated: false,
+        message: 'No account authenticated',
+      });
+    }
+
+    // Verify token
+    try {
+      const decoded = jwt.verify(token, jwtConfig.secret);
+      const user = await User.findById(decoded.id).select('-password');
+
+      if (!user) {
+        return res.status(200).json({
+          success: true,
+          authenticated: false,
+          message: 'No account authenticated',
+        });
+      }
+
+      res.status(200).json({
+        success: true,
+        authenticated: true,
+        data: {
+          user: {
+            id: user._id,
+            name: user.name,
+            email: user.email,
+            role: user.role,
+          },
+        },
+      });
+    } catch (error) {
+      // Token is invalid
+      res.cookie(jwtConfig.cookieName, '', {
+        httpOnly: true,
+        expires: new Date(0),
+      });
+
+      res.status(200).json({
+        success: true,
+        authenticated: false,
+        message: 'No account authenticated',
+      });
+    }
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   register,
   login,
   getMe,
+  logout,
+  getStatus,
 };
 

@@ -199,20 +199,32 @@
 
 <script>
 const API_URL = 'http://localhost:3000/api';
-let currentToken = null;
 let currentUserId = null;
 let doctorsData = [];
 let servicesData = [];
 let currentAppointmentId = null;
 
-// Check if user is already logged in
-window.addEventListener('DOMContentLoaded', function() {
-  const token = localStorage.getItem('authToken');
-  currentToken = token;
-  if (token) {
-    // Try to get current user and load history
-    loadPatientHistory(token);
+// Check if user is already logged in (cookie-based auth)
+window.addEventListener('DOMContentLoaded', async function() {
+  // Check auth status using cookie
+  try {
+    const statusResponse = await fetch(`${API_URL}/auth/status`, {
+      credentials: 'include',
+    });
+    const statusData = await statusResponse.json();
+    
+    if (statusData.success && statusData.authenticated && statusData.data?.user) {
+      currentUserId = statusData.data.user.id;
+      // Load history
+      loadPatientHistory(currentUserId);
+      // Hide login box and show history
+      document.querySelector(".history-login-box")?.classList.add("hidden");
+      document.getElementById("history-section")?.classList.remove("hidden");
+    }
+  } catch (error) {
+    console.error('Error checking auth status:', error);
   }
+  
   // Load doctors and services for edit form
   loadDoctorsAndServices();
 });
@@ -234,24 +246,22 @@ async function login() {
     const response = await fetch(`${API_URL}/auth/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
+      credentials: 'include', // Include cookies
       body: JSON.stringify({ email: email, password: password })
     });
 
     const result = await response.json();
 
-    if (result.success && result.data.token) {
-      // Save token
-      currentToken = result.data.token;
+    if (result.success && result.data.user) {
+      // Cookie is automatically set, no need to save token
       currentUserId = result.data.user.id;
-      localStorage.setItem('authToken', currentToken);
-      localStorage.setItem('userId', currentUserId);
       
       // Hide login box and show history
       document.querySelector(".history-login-box").classList.add("hidden");
       document.getElementById("history-section").classList.remove("hidden");
       
       // Load patient history
-      loadPatientHistory(currentToken, currentUserId);
+      loadPatientHistory(currentUserId);
     } else {
       error.innerHTML = result.message || "Incorrect username or password.";
     }
@@ -261,16 +271,18 @@ async function login() {
   }
 }
 
-async function loadPatientHistory(token, userId = null) {
+async function loadPatientHistory(userId = null) {
   if (!userId) {
-    // Get current user first
+    // Get current user first using cookie-based auth
     try {
       const userResponse = await fetch(`${API_URL}/auth/me`, {
-        headers: { 'Authorization': `Bearer ${token}` }
+        credentials: 'include', // Include cookies
+        credentials: 'include', // Include cookies
       });
       const userData = await userResponse.json();
       if (userData.success) {
         userId = userData.data.user.id;
+        currentUserId = userId;
       }
     } catch (error) {
       console.error('Error getting user:', error);
@@ -285,7 +297,7 @@ async function loadPatientHistory(token, userId = null) {
 
   try {
     const response = await fetch(`${API_URL}/users/${userId}/appointments`, {
-      headers: { 'Authorization': `Bearer ${token}` }
+      credentials: 'include', // Include cookies for authentication
     });
 
     const result = await response.json();
@@ -524,8 +536,8 @@ document.getElementById('editForm').addEventListener('submit', async function(e)
       method: 'PUT',
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': `Bearer ${currentToken}`
       },
+      credentials: 'include', // Include cookies for authentication
       body: JSON.stringify(updateData)
     });
     
@@ -535,7 +547,7 @@ document.getElementById('editForm').addEventListener('submit', async function(e)
       alert('Appointment updated successfully!');
       closeEditModal();
       // Reload history
-      loadPatientHistory(currentToken, currentUserId);
+      loadPatientHistory(currentUserId);
     } else {
       alert('Error: ' + (result.message || 'Failed to update appointment'));
     }
@@ -547,7 +559,7 @@ document.getElementById('editForm').addEventListener('submit', async function(e)
 
 // Delete appointment
 async function deleteAppointment(appointmentId) {
-  if (!currentToken) {
+  if (!currentUserId) {
     alert('Please login first');
     return;
   }
@@ -559,9 +571,7 @@ async function deleteAppointment(appointmentId) {
   try {
     const response = await fetch(`${API_URL}/appointments/${appointmentId}`, {
       method: 'DELETE',
-      headers: {
-        'Authorization': `Bearer ${currentToken}`
-      }
+      credentials: 'include', // Include cookies for authentication
     });
     
     const result = await response.json();
@@ -587,11 +597,18 @@ window.onclick = function(event) {
   }
 }
 
-function logout() {
-  currentToken = null;
+async function logout() {
+  // Call logout endpoint to clear cookie
+  try {
+    await fetch(`${API_URL}/auth/logout`, {
+      method: 'POST',
+      credentials: 'include',
+    });
+  } catch (error) {
+    console.error('Logout error:', error);
+  }
+  
   currentUserId = null;
-  localStorage.removeItem('authToken');
-  localStorage.removeItem('userId');
   document.getElementById("history-section").classList.add("hidden");
   document.querySelector(".history-login-box").classList.remove("hidden");
   document.getElementById("username").value = '';
@@ -600,6 +617,7 @@ function logout() {
   closeEditModal();
 }
 </script>
+<script src="auth.js"></script>
 <script src="inject-chatbot.js"></script>
 <!-- Chatbot Widget -->
 <div id="chatbot-icon">💬</div>

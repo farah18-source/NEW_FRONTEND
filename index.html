@@ -16,11 +16,6 @@
 </head>
 <body>
 
-<header>
-  <h1>Welcome to Smile Dental Clinic </h1>
-  <p class="tagline">"Where Every Smile Begins Its Journey "</p>
-</header>
-
 <nav class="navbar">
   <div class="logo">SMILE CLINIC </div>
   <ul class="nav-links">
@@ -29,41 +24,80 @@
     <li><a href="ServiceDP.html">Our Services </a></li>
     <li><a href="EmergencyDP.html" class="emergency-btn">Emergency </a></li>
     <li><a href="BookingDP.html">Book Now </a></li>
-  <li><a href="HistoryDP.html">Patient History </a></li>
+    <li><a href="HistoryDP.html">Patient History </a></li>
   </ul>
 </nav>
 
-<!-- Why Choose Us Section (From About Us Page) -->
-<section class="about-container">
-  <h2>Why Choose Us? </h2>
-  <div id="why-choose-us"></div>
+<header class="hero">
+  <div class="hero-badge">Trusted Egyptian Dental Team</div>
+  <div class="hero-grid">
+    <div class="hero-content">
+      <h1>Welcome to Smile Dental Clinic</h1>
+      <p class="tagline">Where every smile begins its journey with gentle, tech-enabled care.</p>
+      <div class="hero-cta">
+        <button class="primary-btn" onclick="goTo('BookingDP.html')">Book an Appointment</button>
+        <button class="ghost-btn" onclick="goTo('EmergencyDP.html')">Emergency Care</button>
+      </div>
+      <div class="hero-tags">
+        <span class="pill-badge">Digital X-Rays</span>
+        <span class="pill-badge">Same-day Crowns</span>
+        <span class="pill-badge">Family Dentistry</span>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="floating-card">
+        <p>Patient Satisfaction</p>
+        <strong>98%</strong>
+        <small>4.9 average rating</small>
+      </div>
+      <div class="floating-card">
+        <p>Smiles Restored</p>
+        <strong>2,000+</strong>
+        <small>Since 2010</small>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="stats-banner">
+  <div class="stat-pill">
+    <span class="stat-number">25+</span>
+    <p>Specialists & hygienists</p>
+  </div>
+  <div class="stat-pill">
+    <span class="stat-number">7d</span>
+    <p>Week-long availability</p>
+  </div>
+  <div class="stat-pill">
+    <span class="stat-number">15m</span>
+    <p>Average emergency response</p>
+  </div>
+  <div class="stat-pill">
+    <span class="stat-number">100%</span>
+    <p>Digital treatment history</p>
+  </div>
 </section>
 
-<style>
-  .why-choose-us-cards {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-    gap: 20px;
-    margin-top: 20px;
-  }
-  .feature-card {
-    background: #f0fcff;
-    border-radius: 15px;
-    padding: 15px;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
-  }
-  .feature-card:hover {
-    background: #d0f4f9;
-    transform: translateY(-5px);
-  }
-  .feature-details {
-    margin-top: 10px;
-    color: #2ec4b6;
-  }
-</style>
+<section class="section-heading">
+  <p>Why Smile Clinic</p>
+  <h2>Human warmth backed by modern innovation</h2>
+</section>
 
+
+<!-- Services Section with React -->
+<section class="services-section">
+  <div class="section-heading">
+    <p>Featured Treatments</p>
+    <h2>Our Services</h2>
+  </div>
+  <div id="services-react"></div> <!-- React Component Placeholder -->
+</section>
+
+<!-- Why Choose Us Section (From About Us Page) -->
+<section class="about-container">
+  <p class="subtitle">Tap a card to learn more about the way we care for every patient.</p>
+  <div id="why-choose-us"></div>
+</section>
 <script>
   // React Without JSX
   const e = React.createElement;
@@ -99,13 +133,6 @@
   );
 </script>
 
-
-<!-- Services Section with React -->
-<section class="services-section">
-  <h2>Our Services </h2>
-  <div id="services-react"></div> <!-- React Component Placeholder -->
-</section>
-
 <!-- Buttons -->
 <section class="button-section">
   <button onclick="goTo('HistoryDP.html')" class="history-btn"> View My Clinic History</button>
@@ -132,6 +159,7 @@
   function FeaturedServices() {
     const [services, setServices] = React.useState([]);
     const [loading, setLoading] = React.useState(true);
+    const fallbackImg = 'https://images.unsplash.com/photo-1487412720507-e7ab37603c6f?auto=format&fit=crop&w=900&q=60';
 
     React.useEffect(() => {
       fetch(`${API_URL}/services`)
@@ -160,6 +188,10 @@
       <div className="interactive-services">
         {services.map(service => (
           <div className="card" key={service._id}>
+            <div className="service-media">
+              <img src={service.image || fallbackImg} alt={service.name} loading="lazy" />
+              <span className="service-chip">{service.category}</span>
+            </div>
             <h3>{service.name}</h3>
             <p>{service.description || 'Click below to book this service!'}</p>
             <button 
@@ -176,7 +208,7 @@
 
   ReactDOM.render(<FeaturedServices />, document.getElementById("services-react"));
 </script>
-<script src="inject-chatbot.js"></script>
+<script src="auth.js"></script>
 <!-- Chatbot Widget -->
 <div id="chatbot-icon">💬</div>
 
